@@ -1,0 +1,19 @@
+name: techshape
+services:
+  db:
+    image: postgres:18-alpine
+    restart: always
+    environment:
+      POSTGRES_USER: techshape
+      POSTGRES_PASSWORD: techshape
+      POSTGRES_DB: techshape
+    ports: ["54323:5432"]
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U techshape"]
+      interval: 5s
+      retries: 10
+
+volumes:
+  pgdata:
