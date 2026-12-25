@@ -42,6 +42,10 @@ func main() {
 	if err := pool.Ping(ctx); err != nil {
 		log.Fatal(err)
 	}
+	secret := os.Getenv("JWT_SECRET")
+	if len(secret) < 32 {
+		log.Fatal("JWT_SECRET must be at least 32 characters")
+	}
 
 	app := fiber.New()
 	app.Get("/health", func(c fiber.Ctx) error {
@@ -49,6 +53,13 @@ func main() {
 	})
 
 	v1 := app.Group("/v1")
+
+	v1.Post("/auth/login", loginHandler(pool, []byte(secret)))
+
+	admin := v1.Group("/admin", requireAuth([]byte(secret)))
+	admin.Get("/me", func (c fiber.Ctx) error {
+		return c.JSON(fiber.Map{"id": c.Locals("uid"), "role": c.Locals("role")})
+	})
 
 	v1.Get("/articles", func(c fiber.Ctx) error {
 		rows, err := pool.Query(c, `
